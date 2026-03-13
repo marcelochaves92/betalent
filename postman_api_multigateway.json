@@ -1,0 +1,137 @@
+{
+  "info": {
+    "name": "API Multi-Gateway (Nível 3)",
+    "description": "Collection da API do teste BeTalent - Nível 3.\n\n**Como usar:**\n1. Importe esta collection no Postman.\n2. Rode \"Login\" (Auth) com email: admin@betalent.tech e password: admin123.\n3. O token é salvo automaticamente na variável `auth_token`.\n4. As outras rotas já usam esse token no Authorization.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3333" },
+    { "key": "auth_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": "var json = pm.response.json();\nif (json.data && json.data.token) {\n  pm.collectionVariables.set('auth_token', json.data.token);\n}",
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@betalent.tech\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Profile",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] },
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/profile"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] },
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Purchases (público)",
+      "item": [
+        {
+          "name": "Criar compra",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client\": { \"name\": \"João Silva\", \"email\": \"joao@email.com\" },\n  \"card\": { \"number\": \"5569000000006063\", \"cvv\": \"010\" },\n  \"items\": [ { \"productId\": 1, \"quantity\": 2 } ]\n}"
+            },
+            "url": "{{base_url}}/api/v1/purchases"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        { "name": "Listar produtos", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] }, "method": "GET", "url": "{{base_url}}/api/v1/products" }},
+        { "name": "Ver produto", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] }, "method": "GET", "url": "{{base_url}}/api/v1/products/1" }},
+        {
+          "name": "Criar produto",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Produto Teste\",\n  \"amount\": 5000\n}" },
+            "url": "{{base_url}}/api/v1/products"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clients",
+      "item": [
+        { "name": "Listar clientes", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] }, "method": "GET", "url": "{{base_url}}/api/v1/clients" }},
+        { "name": "Ver cliente", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] }, "method": "GET", "url": "{{base_url}}/api/v1/clients/1" }}
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        { "name": "Listar transações", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] }, "method": "GET", "url": "{{base_url}}/api/v1/transactions" }},
+        { "name": "Ver transação", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] }, "method": "GET", "url": "{{base_url}}/api/v1/transactions/1" }},
+        { "name": "Reembolso", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] }, "method": "POST", "url": "{{base_url}}/api/v1/transactions/1/refund" }}
+      ]
+    },
+    {
+      "name": "Gateways",
+      "item": [
+        { "name": "Ativar gateway", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] }, "method": "PATCH", "url": "{{base_url}}/api/v1/gateways/1/activate" }},
+        { "name": "Desativar gateway", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] }, "method": "PATCH", "url": "{{base_url}}/api/v1/gateways/1/deactivate" }},
+        {
+          "name": "Alterar prioridade",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"priority\": 1\n}" },
+            "url": "{{base_url}}/api/v1/gateways/1/priority"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        { "name": "Listar usuários", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] }, "method": "GET", "url": "{{base_url}}/api/v1/users" }},
+        {
+          "name": "Criar usuário",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auth_token}}" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"manager@test.com\",\n  \"password\": \"manager123\",\n  \"role\": \"MANAGER\"\n}" },
+            "url": "{{base_url}}/api/v1/users"
+          }
+        }
+      ]
+    }
+  ]
+}

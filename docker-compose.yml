@@ -1,0 +1,57 @@
+services:
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: multigateway
+      MYSQL_USER: multigateway
+      MYSQL_PASSWORD: multigateway
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  gateways-mock:
+    image: matheusprotzen/gateways-mock:latest
+    ports:
+      - "3001:3001"
+      - "3002:3002"
+
+  app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3333:3333"
+    environment:
+      NODE_ENV: production
+      PORT: 3333
+      HOST: 0.0.0.0
+      LOG_LEVEL: info
+      APP_KEY: ${APP_KEY:-insecure-key-for-docker-change-in-production}
+      APP_URL: http://localhost:3333
+      SESSION_DRIVER: cookie
+      DB_CONNECTION: mysql
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: multigateway
+      MYSQL_PASSWORD: multigateway
+      MYSQL_DB: multigateway
+      GATEWAY_1_URL: http://gateways-mock:3001
+      GATEWAY_2_URL: http://gateways-mock:3002
+      GATEWAY_1_EMAIL: dev@betalent.tech
+      GATEWAY_1_TOKEN: FEC9BB078BF338F464F96B48089EB498
+      GATEWAY_2_AUTH_TOKEN: tk_f2198cc671b5289fa856
+      GATEWAY_2_AUTH_SECRET: 3d15e8ed6131446ea7e3456728b1211f
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
